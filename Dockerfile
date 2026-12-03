@@ -19,7 +19,8 @@ RUN ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --with-pjpr
     --enable pbx_config --enable res_pjproject --enable res_pjsip --enable res_pjsip_authenticator_digest \
     --enable res_pjsip_endpoint_identifier_ip --enable res_pjsip_endpoint_identifier_user --enable res_pjsip_header_funcs --enable res_pjsip_mwi --enable res_pjsip_outbound_publish \
     --enable res_pjsip_pubsub --enable res_pjsip_registrar --enable res_pjsip_sdp_rtp --enable res_adsi --enable res_config_odbc --enable res_odbc --enable res_rtp_asterisk --enable res_smdi \
-    --enable res_geolocation --enable res_statsd menuselect.makeopts \
+    --enable res_geolocation --enable res_statsd \
+    --enable bridge_simple --enable func_strings --enable res_musiconhold --enable res_pjsip_outbound_authenticator_digest --enable res_timing_timerfd menuselect.makeopts \
  && make -j"$(nproc)" && make DESTDIR=/out install
 
 FROM debian:bookworm-slim
@@ -36,7 +37,7 @@ COPY --from=builder /out/usr/ /usr/
 COPY --from=builder /out/var/lib/asterisk/ /var/lib/asterisk/
 COPY kubevoip-mwi-publish /usr/local/bin/kubevoip-mwi-publish
 COPY *.conf /etc/asterisk/
-RUN mkdir -p /var/lib/asterisk /var/log/asterisk /var/run/asterisk /var/spool/asterisk \
+RUN mkdir -p /var/lib/asterisk/moh /var/log/asterisk /var/run/asterisk /var/spool/asterisk \
  && chmod 0755 /usr/local/bin/kubevoip-mwi-publish \
  && chown -R asterisk:asterisk /etc/asterisk /var/lib/asterisk /var/log/asterisk /var/run/asterisk /var/spool/asterisk
 USER 1000:1000
