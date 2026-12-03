@@ -12,11 +12,13 @@ WORKDIR /src/asterisk-${ASTERISK_VERSION}
 RUN ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --with-pjproject-bundled \
  && make menuselect.makeopts \
  && menuselect/menuselect --disable-all \
-    --enable app_dial --enable app_echo --enable chan_pjsip --enable codec_ulaw --enable format_pcm \
+    --enable app_dial --enable app_echo --enable app_playback \
+    --enable chan_pjsip --enable codec_alaw --enable codec_ulaw --enable format_pcm --enable format_wav \
     --enable pbx_config --enable res_pjproject --enable res_pjsip --enable res_pjsip_authenticator_digest \
-    --enable res_pjsip_endpoint_identifier_ip --enable res_pjsip_endpoint_identifier_user --enable res_pjsip_mwi --enable res_pjsip_outbound_publish \
+    --enable res_pjsip_endpoint_identifier_ip --enable res_pjsip_endpoint_identifier_user --enable res_pjsip_header_funcs --enable res_pjsip_mwi --enable res_pjsip_outbound_publish \
     --enable res_pjsip_pubsub --enable res_pjsip_registrar --enable res_pjsip_sdp_rtp --enable res_rtp_asterisk \
-    --enable res_geolocation --enable res_statsd menuselect.makeopts \
+    --enable res_geolocation --enable res_statsd \
+    --enable bridge_simple --enable func_strings --enable res_musiconhold --enable res_pjsip_outbound_authenticator_digest --enable res_timing_timerfd menuselect.makeopts \
  && make -j"$(nproc)" && make DESTDIR=/out install
 
 FROM debian:bookworm-slim
@@ -31,7 +33,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /out/usr/ /usr/
 COPY --from=builder /out/var/lib/asterisk/ /var/lib/asterisk/
 COPY *.conf /etc/asterisk/
-RUN mkdir -p /var/lib/asterisk /var/log/asterisk /var/run/asterisk /var/spool/asterisk \
+RUN mkdir -p /var/lib/asterisk/moh /var/log/asterisk /var/run/asterisk /var/spool/asterisk \
  && chown -R asterisk:asterisk /etc/asterisk /var/lib/asterisk /var/log/asterisk /var/run/asterisk /var/spool/asterisk
 USER 1000:1000
 ENTRYPOINT ["/usr/bin/tini", "--"]
